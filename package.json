@@ -42,6 +42,8 @@
     "typecheck": "vue-tsc -b --noEmit",
     "prepare:fixtures": "nuxt prepare test/fixtures/basic && nuxt prepare test/fixtures/i18n && nuxt prepare test/fixtures/csp",
     "test": "vitest && pnpm test:types && pnpm test:nuxt5",
+    "test:unit:affected": "vitest run --project 'unit*' --reporter=dot --silent=passed-only --since-last-run --passWithNoTests",
+    "test:unit:failed": "vitest run --project 'unit*' --reporter=agent --last-failed --passWithNoTests",
     "test:run": "vitest run --exclude '**/\\_\\_runtime\\_\\_/**' && pnpm test:types && pnpm test:nuxt5",
     "test:types": "pnpm build && nuxt typecheck test/fixtures/schema-types",
     "test:runtime": "pnpm test:runtime:basic && pnpm test:runtime:i18n",

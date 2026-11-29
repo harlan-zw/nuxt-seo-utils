@@ -166,6 +166,6 @@ catalog:
   ufo: ^1.6.4
   ultrahtml: ^1.7.0
   unhead: ^3.5.0
-  vitest: ^5.0.5
+  vitest: ^5.1.2
   vue: ^3.5.44
   vue-tsc: ^3.3.13

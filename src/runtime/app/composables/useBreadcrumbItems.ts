@@ -315,7 +315,8 @@ export function useBreadcrumbItems(_options: BreadcrumbProps = {}): Ref<Breadcru
       .map((m) => {
         if (m && m.to) {
           m.to = fixSlashes(siteConfig.trailingSlash, m.to)
-          if (m.to === rootNode && flatOptions.hideRoot)
+          // normalise the root the same way, otherwise `/docs/` never matches `/docs`
+          if (m.to === fixSlashes(siteConfig.trailingSlash, rootNode) && flatOptions.hideRoot)
             return false
         }
         return m

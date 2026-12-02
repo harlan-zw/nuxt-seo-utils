@@ -33,6 +33,25 @@ describe('normaliseCanonicalUrl', () => {
       .toBe('https://example.com/iletisim')
   })
 
+  it('lowercases percent-encoded non-ASCII letters', () => {
+    // /CAFÉ and /café are the same page, so they need the same canonical
+    expect(normaliseCanonicalUrl('https://example.com/CAF%C3%89', { lowercase: true, locale: 'fr-FR' }))
+      .toBe('https://example.com/caf%c3%a9')
+    expect(normaliseCanonicalUrl('https://example.com/caf%C3%A9', { lowercase: true, locale: 'fr-FR' }))
+      .toBe('https://example.com/caf%c3%a9')
+  })
+
+  it('applies locale rules to percent-encoded letters', () => {
+    // Turkish İ (%C4%B0) lowercases to a plain i
+    expect(normaliseCanonicalUrl('https://example.com/%C4%B0STANBUL', { lowercase: true, locale: 'tr-TR' }))
+      .toBe('https://example.com/istanbul')
+  })
+
+  it('keeps ASCII escapes and invalid UTF-8 escaped', () => {
+    expect(normaliseCanonicalUrl('https://example.com/A%2FB/%C3', { lowercase: true, locale: 'en' }))
+      .toBe('https://example.com/a%2fb/%c3')
+  })
+
   it('keeps the URL when lowercase is off', () => {
     expect(normaliseCanonicalUrl('https://EXAMPLE.com/Blog?Q=A', { lowercase: false }))
       .toBe('https://EXAMPLE.com/Blog?Q=A')

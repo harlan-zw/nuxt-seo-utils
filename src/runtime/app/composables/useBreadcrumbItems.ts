@@ -4,7 +4,7 @@ import type { RouteMeta } from 'vue-router'
 import { defu } from 'defu'
 import { fixSlashes } from 'nuxt-site-config/urls'
 import { useNuxtApp, useRoute, useRouter, useRuntimeConfig, useState } from 'nuxt/app'
-import { withoutTrailingSlash } from 'ufo'
+import { decode, withoutTrailingSlash } from 'ufo'
 import {
   computed,
   getCurrentInstance,
@@ -282,7 +282,7 @@ export function useBreadcrumbItems(_options: BreadcrumbProps = {}): Ref<Breadcru
     segments.push(...(flatOptions.append || []))
     return (segments.filter(Boolean) as BreadcrumbItemProps[])
       .map((item) => {
-        let fallbackLabel = titleCase(String((item.to || '').split('/').pop()))
+        let fallbackLabel = titleCase(decode(String((item.to || '').split('/').pop())))
         let fallbackAriaLabel = ''
         const route = item.to ? router.resolve(item.to as string)?.matched?.at(-1) : null
         if (route) {

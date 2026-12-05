@@ -20,6 +20,15 @@ describe('useBreadcrumbItems with i18n', () => {
     expect(leaf?.ariaLabel).toBe(expectedLabel)
   })
 
+  it('decodes percent-encoded path segments in fallback labels', async () => {
+    const router = useRouter()
+    await router.push('/docs/caf%C3%A9')
+    const items = useBreadcrumbItems()
+    const leaf = items.value.at(-1)
+    expect(leaf?.label).toBe('Café')
+    expect(leaf?.ariaLabel).toBe('Café')
+  })
+
   it('resolves translated breadcrumb keys for the active locale', async () => {
     const router = useRouter()
     await router.push('/fr/about')

@@ -50,6 +50,22 @@ describe('useFallbackTitle', () => {
     expect(title.value).toBe('My-post')
   })
 
+  it('decodes percent-encoded segments', () => {
+    vi.mocked(useRoute).mockReturnValue({ path: '/blog/caf%C3%A9', meta: {} } as any)
+    vi.mocked(useError).mockReturnValue(ref(null) as any)
+
+    const title = useFallbackTitle()
+    expect(title.value).toBe('Café')
+  })
+
+  it('keeps malformed percent-encoding as-is', () => {
+    vi.mocked(useRoute).mockReturnValue({ path: '/sale/100%', meta: {} } as any)
+    vi.mocked(useError).mockReturnValue(ref(null) as any)
+
+    const title = useFallbackTitle()
+    expect(title.value).toBe('100%')
+  })
+
   it('returns null for root path', () => {
     vi.mocked(useRoute).mockReturnValue({ path: '/', meta: {} } as any)
     vi.mocked(useError).mockReturnValue(ref(null) as any)

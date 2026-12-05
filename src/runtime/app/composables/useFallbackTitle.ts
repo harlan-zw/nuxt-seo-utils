@@ -1,7 +1,7 @@
 import type { I18nTranslator } from '../../shared/i18n'
 import { useError, useNuxtApp, useRoute } from 'nuxt/app'
 import { titleCase } from 'scule'
-import { withoutTrailingSlash } from 'ufo'
+import { decode, withoutTrailingSlash } from 'ufo'
 import { computed } from 'vue'
 import { resolveI18nMessage } from '../../shared/i18n'
 
@@ -33,7 +33,8 @@ export function useFallbackTitle() {
     // if no title has been set then we should use the last segment of the URL path and title case it
     const path = withoutTrailingSlash(route.path || '/')
     const lastSegment = path.split('/').pop()
-    let fallback = lastSegment ? titleCase(lastSegment) : null
+    // route.path is percent-encoded, decode it so non-ASCII slugs render as text
+    let fallback = lastSegment ? titleCase(decode(lastSegment)) : null
     // try to resolve the title from i18n translations using the route name
     const matched = route.matched?.at(-1)
     if (matched) {

@@ -1,6 +1,8 @@
 // @vitest-environment nuxt
+import { mountSuspended } from '@nuxt/test-utils/runtime'
 import { describe, expect, it } from 'vitest'
-import { useBreadcrumbItems, useNuxtApp, useRouter } from '#imports'
+import { defineComponent, h } from 'vue'
+import { updateSiteConfig, useBreadcrumbItems, useNuxtApp, useRouter } from '#imports'
 
 describe('useBreadcrumbItems with i18n', () => {
   it.each([
@@ -49,6 +51,26 @@ describe('useBreadcrumbItems with i18n', () => {
     }
     finally {
       i18n.fallbackLocale.value = prevFallback
+    }
+  })
+
+  it.each([
+    ['/docs/getting-started/install', '/docs', ['/docs/getting-started/', '/docs/getting-started/install/']],
+    ['/fr/about', '/', ['/fr/about/']],
+  ])('hides the root of %s with trailingSlash enabled', async (path, rootSegment, expected) => {
+    const revert = updateSiteConfig({ trailingSlash: true })
+    try {
+      // options are collected per component instance, so the composable has to run in setup
+      const wrapper = await mountSuspended(defineComponent({
+        setup() {
+          const items = useBreadcrumbItems({ rootSegment, hideRoot: true })
+          return () => h('pre', JSON.stringify(items.value.map(item => item.to)))
+        },
+      }), { route: path })
+      expect(JSON.parse(wrapper.text())).toEqual(expected)
+    }
+    finally {
+      revert()
     }
   })
 })

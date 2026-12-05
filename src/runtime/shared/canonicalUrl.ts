@@ -3,6 +3,8 @@ import { parseURL, stringifyParsedURL, stringifyQuery } from 'ufo'
 
 const LOCALE_UNDERSCORE_RE = /_/g
 const DEFAULT_LOCALE = 'en'
+// a run of percent-encoded bytes from 0x80 up, which is how UTF-8 characters outside ASCII appear in a path
+const ENCODED_NON_ASCII_RE = /(?:%[89a-f][\da-f])+/gi
 
 export interface CanonicalUrlOptions {
   lowercase: boolean
@@ -27,13 +29,31 @@ export function normaliseCanonicalUrl(url: string, { lowercase, locale }: Canoni
 }
 
 function lowercasePath(path: string, locale: string | undefined): string {
+  const lower = localeLowercase(locale)
+  // Paths arrive percent-encoded, so a non-ASCII letter such as É (%C3%89) has to be
+  // decoded before it can be lowercased. ASCII escapes such as %2F stay as they are.
+  const decodedLowered = path.replace(ENCODED_NON_ASCII_RE, (run) => {
+    try {
+      return encodeURIComponent(lower(decodeURIComponent(run)))
+    }
+    catch {
+      // not valid UTF-8
+      return run
+    }
+  })
+  return lower(decodedLowered)
+}
+
+function localeLowercase(locale: string | undefined): (value: string) => string {
+  // Without a locale, `toLocaleLowerCase` follows the runtime default, so server and browser disagree.
+  const tag = locale ? locale.replace(LOCALE_UNDERSCORE_RE, '-') : DEFAULT_LOCALE
   try {
-    // Without a locale, `toLocaleLowerCase` follows the runtime default, so server and browser disagree.
-    return path.toLocaleLowerCase(locale ? locale.replace(LOCALE_UNDERSCORE_RE, '-') : DEFAULT_LOCALE)
+    ''.toLocaleLowerCase(tag)
+    return value => value.toLocaleLowerCase(tag)
   }
   catch {
     // invalid locale tag
-    return path.toLowerCase()
+    return value => value.toLowerCase()
   }
 }
 

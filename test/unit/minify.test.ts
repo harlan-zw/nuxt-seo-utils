@@ -216,6 +216,30 @@ describe('minifyCSS', () => {
     expect(minifyCSS('* { box-sizing: border-box }')).toBe('*{box-sizing:border-box}')
   })
 
+  it.each([
+    ['.a :where(h1, h2) { margin: 1em; }', '.a :where(h1,h2){margin:1em}'],
+    ['.a \n\t:hover { color: red }', '.a :hover{color:red}'],
+    ['.a ::before { content: "x" }', '.a ::before{content:"x"}'],
+    ['h1 :is(span, strong) { color: red }', 'h1 :is(span,strong){color:red}'],
+    [':is(.a :hover, .b ::before) { color: red }', ':is(.a :hover,.b ::before){color:red}'],
+    [':not(.a :has(.b :hover)) { color: red }', ':not(.a :has(.b :hover)){color:red}'],
+    [':nth-child(2n of .a :hover) { color: red }', ':nth-child(2n of .a :hover){color:red}'],
+    [':nth-last-child(2n of .a :hover) { color: red }', ':nth-last-child(2n of .a :hover){color:red}'],
+    [String.raw`.\( :hover { color: red }`, String.raw`.\( :hover{color:red}`],
+    ['.rich-text { color : red; & :where(h1, h2) { margin : 1em; } }', '.rich-text{color:red;& :where(h1,h2){margin:1em}}'],
+    ['@media (width > 10px) { .a :hover { color : red } }', '@media (width > 10px){.a :hover{color:red}}'],
+    ['.a > :hover, .b + ::before { color : red }', '.a>:hover,.b+::before{color:red}'],
+    ['.a [data-label=";}"] :hover { color : red }', '.a [data-label=";}"] :hover{color:red}'],
+    ['.a :hover/* ; } */ { color : red }', '.a :hover{color:red}'],
+  ])('preserves selector meaning in %s', (input, expected) => {
+    expect(minifyCSS(input)).toBe(expected)
+  })
+
+  it('compacts declaration colons and keeps value function spacing', () => {
+    expect(minifyCSS('@supports (display : grid) { .a:hover { color : red; width : calc(100% - 2 * 10px); } }'))
+      .toBe('@supports (display:grid){.a:hover{color:red;width:calc(100% - 2*10px)}}')
+  })
+
   // --- selector-function whitespace (#552: Tailwind group-* variants) ---
 
   it('preserves the descendant combinator space before * inside :is()/:where()', () => {

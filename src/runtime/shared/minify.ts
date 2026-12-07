@@ -13,6 +13,7 @@ export function minifyCSS(code: string): string {
   let result = ''
   let last = ''
   let i = 0
+  let statementEnd = -1
   // Stack of paren contexts: true = selector-function paren (:is/:where/:not/:has),
   // false = value paren (calc/min/max/clamp/var/rgb…). Whitespace rules differ:
   // value parens may strip spaces around * and /, selector parens must not (the
@@ -39,6 +40,11 @@ export function minifyCSS(code: string): string {
       }
       if (i < len)
         append(code[i++]!)
+    }
+    // Escaped punctuation belongs to an identifier, not the parser state.
+    else if (ch === '\\') {
+      append(code.slice(i, i + 2))
+      i += 2
     }
     // comments
     else if (ch === '/' && code[i + 1] === '*') {
@@ -70,12 +76,18 @@ export function minifyCSS(code: string): string {
         // selector parens (:is/:where/:not/:has) follow selector whitespace rules so
         // the descendant combinator before * is preserved; value parens (calc/min/…)
         // may additionally strip around * and / (safe per spec), preserving + and -.
-        const isPunct = parenStack[parenStack.length - 1] ? isCSSPunctuation : isCSSCalcPunctuation
+        const isPunct = parenStack[parenStack.length - 1] ? isCSSSelectorPunctuation : isCSSCalcPunctuation
         if (last && next && !isPunct(last) && !isPunct(next))
           append(' ')
       }
-      else if (last && next && !isCSSPunctuation(last) && !isCSSPunctuation(next)) {
-        append(' ')
+      else {
+        // A rule prelude ends at {; a declaration ends at ; or }.
+        // Cache the boundary so selector lists do not require repeated scans.
+        if (next === ':' && i > statementEnd)
+          statementEnd = findCSSStatementEnd(code, i)
+        const isPunct = next === ':' && code[statementEnd] === '{' ? isCSSSelectorPunctuation : isCSSPunctuation
+        if (last && next && !isPunct(last) && !isPunct(next))
+          append(' ')
       }
     }
     // trailing semicolon before } is optional
@@ -119,6 +131,45 @@ function isCSSPunctuation(ch: string): boolean {
   return isCSSBasePunctuation(ch) || ch === '>' || ch === '+' || ch === '~'
 }
 
+function isCSSSelectorPunctuation(ch: string): boolean {
+  return ch !== ':' && isCSSPunctuation(ch)
+}
+
+// Ignore delimiters inside strings, comments, escapes, and component values.
+function findCSSStatementEnd(code: string, start: number): number {
+  let quote = ''
+  let depth = 0
+  for (let i = start; i < code.length; i++) {
+    const ch = code[i]
+    if (ch === '\\') {
+      i++
+    }
+    else if (quote) {
+      if (ch === quote)
+        quote = ''
+    }
+    else if (ch === '"' || ch === '\'') {
+      quote = ch
+    }
+    else if (ch === '/' && code[i + 1] === '*') {
+      i += 2
+      while (i < code.length && !(code[i] === '*' && code[i + 1] === '/'))
+        i++
+      i++
+    }
+    else if (ch === '(' || ch === '[') {
+      depth++
+    }
+    else if (ch === ')' || ch === ']') {
+      depth--
+    }
+    else if (depth === 0 && (ch === '{' || ch === ';' || ch === '}')) {
+      return i
+    }
+  }
+  return code.length
+}
+
 function isCSSCalcPunctuation(ch: string): boolean {
   // inside value parens: strip spaces around base punctuation and * /
   // but NOT + and - (CSS spec requires spaces around them in calc)
@@ -142,6 +193,7 @@ function isSelectorFunctionParen(code: string, parenIndex: number): boolean {
   const name = code.slice(j + 1, parenIndex).toLowerCase()
   return name === 'is' || name === 'where' || name === 'not' || name === 'has'
     || name === 'matches' || name === 'host' || name === 'host-context' || name === 'slotted'
+    || name === 'nth-child' || name === 'nth-last-child'
 }
 
 /**

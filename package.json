@@ -46,6 +46,7 @@
     "test:unit:failed": "vitest run --project 'unit*' --reporter=agent --last-failed --passWithNoTests",
     "test:run": "vitest run --exclude '**/\\_\\_runtime\\_\\_/**' && pnpm test:types && pnpm test:nuxt5",
     "test:types": "pnpm build && nuxt typecheck test/fixtures/schema-types",
+    "test:attw": "attw --pack",
     "test:runtime": "pnpm test:runtime:basic && pnpm test:runtime:i18n",
     "test:runtime:basic": "cd test/fixtures/basic && vitest --run",
     "test:runtime:i18n": "cd test/fixtures/i18n && vitest --run",
@@ -100,6 +101,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "catalog:",
+    "@arethetypeswrong/cli": "catalog:",
     "@nuxt/devtools-kit": "catalog:",
     "@nuxt/module-builder": "catalog:",
     "@nuxt/schema": "catalog:",

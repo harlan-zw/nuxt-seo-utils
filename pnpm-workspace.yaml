@@ -131,6 +131,7 @@ onlyBuiltDependencies:
 
 catalog:
   '@antfu/eslint-config': ^9.5.1
+  '@arethetypeswrong/cli': ^0.18.5
   '@nuxt/devtools-kit': 4.0.0-beta.7
   '@nuxt/kit': ^4.6.2
   '@nuxt/module-builder': 2.0.0-alpha.1

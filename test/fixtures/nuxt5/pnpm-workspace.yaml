@@ -136,5 +136,4 @@ overrides:
   unhead: ^3.5.0
   vue: ^3.5.44
   nuxtseo-shared: ^6.0.4
-  nuxt-schema-org: https://pkg.pr.new/harlan-zw/nuxt-schema-org/nuxt-schema-org@92d351e5b56e8bbcfb20951947a3354ffdf720c8
 blockExoticSubdeps: false

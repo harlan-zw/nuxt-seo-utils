@@ -7,6 +7,9 @@ interface RouteRuleState {
 }
 
 interface RouteRuleEventContext {
+  /** Nitro 3 */
+  routeRules?: Record<string, unknown>
+  /** Nitro 2 */
   _nitro?: {
     routeRules?: Record<string, unknown>
   }
@@ -14,8 +17,9 @@ interface RouteRuleEventContext {
 
 function parseRouteRuleState(context: RouteRuleEventContext): RouteRuleState {
   // Nuxt's app manifest omits module-specific route rule fields. Nitro keeps the
-  // complete matched rule on the request context.
-  const rules = context._nitro?.routeRules
+  // complete matched rule on the request context. Nitro 3 sets `routeRules`. Nitro 2
+  // and the Nitro 2 compatibility layer set `_nitro.routeRules`.
+  const rules = context.routeRules ?? context._nitro?.routeRules
   return {
     head: rules?.head as SerializableHead | undefined,
     seoMeta: rules?.seoMeta as UseSeoMetaInput | undefined,

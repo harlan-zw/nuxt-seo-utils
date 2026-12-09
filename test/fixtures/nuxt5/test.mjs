@@ -64,6 +64,8 @@ try {
   assert.match(html, /<meta(?=[^>]*property="og:title")(?=[^>]*content="Nuxt 5 SEO Utils")[^>]*>/)
   assert.match(html, /<meta(?=[^>]*property="og:description")(?=[^>]*content="Nuxt 5 compatible SEO utils")[^>]*>/)
   assert.doesNotMatch(html, /application\/ld\+json/)
+  assert.match(html, /<meta(?=[^>]*name="route-rule-head")(?=[^>]*content="Nitro 3 route rule head")[^>]*>/)
+  assert.match(html, /<meta(?=[^>]*name="author")(?=[^>]*content="Nitro 3 Route Rule Author")[^>]*>/)
 
   const moved = await fetch(`${origin}/old?ref=a`, { redirect: 'manual' })
   assert.equal(moved.status, 301)

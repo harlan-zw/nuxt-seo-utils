@@ -23,6 +23,14 @@ export default defineNuxtConfig({
 
   schemaOrg: { enabled: false },
 
+  // Nitro 3 resolves these on `event.context.routeRules`.
+  routeRules: {
+    '/': {
+      head: { meta: [{ name: 'route-rule-head', content: 'Nitro 3 route rule head' }] },
+      seoMeta: { author: 'Nitro 3 Route Rule Author' },
+    },
+  },
+
   seo: {
     debug: true,
     metaDataFiles: false,

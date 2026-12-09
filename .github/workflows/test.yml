@@ -4,6 +4,7 @@ on:
   # No paths-ignore: reusable-ci.yml skips its jobs when only docs change, so
   # their checks still report.
   push:
+  pull_request:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.number || github.sha }}
@@ -14,6 +15,9 @@ permissions:
 
 jobs:
   ci:
+    # Pushes cover branches in this repository. Run pull_request only for forks, so a
+    # same-repository pull request does not run CI twice.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     uses: harlan-zw/nuxt-seo/.github/workflows/reusable-ci.yml@main
     # No browser tests here; skip the ~183MB arm64 Chromium download that stalls
     # on cdn.playwright.dev whenever the lockfile cache key misses.
@@ -22,3 +26,7 @@ jobs:
       # The root vitest projects exclude **/__runtime__/**. Run the i18n runtime
       # suite after prepare:fixtures so the fallback title fix stays covered.
       test-command: pnpm test && pnpm test:runtime:i18n
+      # A change to these paths alone skips lint, typecheck, build and test at the job level.
+      paths-ignore: |
+        **/*.md
+        docs/**

@@ -27,7 +27,7 @@ While there are several features covering many aspects of SEO, it covers importa
 - ✨ Use SEO meta in your nuxt.config (`app.seoMeta`) and route rules
 - 🤖 Adds meta tags (`og:title`, `og:description`, etc.) from page title and description
 - 🧙 Correct tags that need to be absolute (i.e `og:image`)
-- 🧩 Site config template params `useHead({ title: 'About %separator %site.name' })`
+- 🧩 Site config template params `useHead({ titleTemplate: '%s %separator %site.name' })`
 - 🍞 Breadcrumb composable
 - 🧙 Best practice defaults and enhanced titles
 - ⚡ Parser-based minification of static JavaScript and CSS at build time, plus optional JSON/CSS minification during SSR

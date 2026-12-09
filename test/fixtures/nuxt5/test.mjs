@@ -66,6 +66,7 @@ try {
   assert.doesNotMatch(html, /application\/ld\+json/)
   assert.match(html, /<meta(?=[^>]*name="route-rule-head")(?=[^>]*content="Nitro 3 route rule head")[^>]*>/)
   assert.match(html, /<meta(?=[^>]*name="author")(?=[^>]*content="Nitro 3 Route Rule Author")[^>]*>/)
+  assert.match(html, /<meta(?=[^>]*property="og:image")(?=[^>]*content="[^"]*\/og-image\.png")[^>]*>/)
 
   const moved = await fetch(`${origin}/old?ref=a`, { redirect: 'manual' })
   assert.equal(moved.status, 301)

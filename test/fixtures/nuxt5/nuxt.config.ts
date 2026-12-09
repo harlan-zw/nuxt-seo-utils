@@ -33,7 +33,9 @@ export default defineNuxtConfig({
 
   seo: {
     debug: true,
-    metaDataFiles: false,
+    // `pages/og-image.png` reaches the page through `_seoUtilsPageImages` in route rules.
+    metaDataFiles: true,
+    serverOnlyCrawlerDefaults: true,
     redirects: {
       '/old': { to: '/', addedAt: '2026-10-01' },
       '/gone': { statusCode: 410, addedAt: '2026-10-01' },

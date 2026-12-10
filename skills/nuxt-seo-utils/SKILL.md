@@ -2,12 +2,12 @@
 name: nuxt-seo-utils
 description: Set up, override, and debug the default SEO head tags in a Nuxt app with the nuxt-seo-utils module. Use when a task mentions canonical URLs, the title template or separator, fallback titles, og:image or twitter:image files, favicons and app icons, seo.meta, seoMeta or head in routeRules, useBreadcrumbItems, useShareLinks, the nuxt-seo-utils icons CLI, seo.redirects, moved or deleted URLs, 301 or 410 responses, or the seo config key. Also use when a page tag does not override a default, html lang ignores useHead, or og:image renders twice.
 license: MIT
-compatibility: "Requires Node.js ^22.22.3 || ^24.15.0 || >=26.0.0. Requires Nuxt ^4.6.0 || ^5.0.0. Requires Unhead ^3.4.2."
+compatibility: "Requires Node.js ^22.22.3 || ^24.15.0 || >=26.0.0. Requires Nuxt ^4.6.0 || ^5.0.0. Requires Unhead ^3.5.0."
 ---
 
 # nuxt-seo-utils
 
-Requires Nuxt `^4.6.0 || ^5.0.0` and Unhead 3.4.2 or newer.
+Requires Nuxt `^4.6.0 || ^5.0.0` and Unhead 3.5.0 or newer.
 The module adds default head tags from site config, reads icon and social image files, and ships breadcrumb and share link composables.
 Docs: https://nuxtseo.com/docs/seo-utils
 
@@ -35,7 +35,8 @@ With the defaults, every page gets:
 - A fallback title from the last path segment, title cased: `/blog/my-post` becomes `My Post`. `definePageMeta({ title })` sets it with a static string.
 - `<link rel="canonical">` from `site.url` and the route path, lowercased, with only these query keys kept: `page`, `sort`, `filter`, `search`, `q`, `category`, `tag`.
 - `og:url` (the resolved canonical, including one a page sets), `og:type` (`website`), `og:site_name` (`site.name`), and `description` from `site.description`.
-- `og:title`, `og:description`, and `twitter:card` (`summary_large_image`), inferred from the title and description.
+- `og:title` and `og:description`, inferred from the title and description.
+- `twitter:card`. It is `summary_large_image` when an `og:image` or `twitter:image` resolves, else `summary`.
 - `twitter:site` and `twitter:creator` from `site.twitter`. The `@` is added.
 - `<html lang>` from `site.currentLocale` or `site.defaultLocale`, else `en`.
 - `og:locale` only when the locale has a region. `en-US` renders `en_US`. `en` renders no tag.
@@ -157,7 +158,7 @@ export default defineNuxtConfig({
 
 v9 breaking changes and their fixes:
 
-- Nuxt `^4.6.0 || ^5.0.0`, Node `^22.22.3 || ^24.15.0 || >=26.0.0`, and Unhead `^3.4.2` are required. Upgrade Nuxt and Node first.
+- Nuxt `^4.6.0 || ^5.0.0`, Node `^22.22.3 || ^24.15.0 || >=26.0.0`, and Unhead `^3.5.0` are required. Upgrade Nuxt and Node first.
 - Unhead v2 is not supported. Remove any `@unhead/vue` 2 pin or override.
 - `nuxt-site-config` 5 is required. Change a pinned `nuxt-site-config` to `^5.0.0`.
 - The module no longer installs Sharp. Run `pnpm add -D sharp` before `nuxt-seo-utils icons`.

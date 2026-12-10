@@ -20,7 +20,7 @@ pnpm test            # Run all tests
 pnpm test:runtime    # Run runtime tests in fixtures/basic directory
 
 # Linting & Type Checking
-pnpm lint            # Run ESLint with auto-fix
+pnpm lint            # Run ESLint (check only; pnpm lint:fix auto-fixes)
 pnpm typecheck       # Run Vue type checking
 pnpm lint:docs       # Lint documentation
 pnpm lint:docs:fix   # Fix documentation linting issues

@@ -28,4 +28,8 @@ describe('html lang with automaticDefaults', () => {
   it('keeps the site config locale over a page-level useHead lang', async () => {
     expect(htmlLang(await $fetch('/lang-override') as string)).toBe('ja')
   }, 30_000)
+
+  it('keeps the site config locale over a high tagPriority page lang', async () => {
+    expect(htmlLang(await $fetch('/lang-override-priority') as string)).toBe('ja')
+  }, 30_000)
 })

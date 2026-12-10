@@ -1,3 +1,17 @@
+## 9.2.0
+
+[Compare changes](https://github.com/harlan-zw/nuxt-seo-utils/compare/v9.1.2...v9.2.0)
+
+- The default `og:locale` drops script subtags and upper-cases the territory. `zh-Hant-TW` becomes `zh_TW`. A locale without a territory, such as `sr-Latn` or `zh-Hant`, now gets no tag. [#231](https://github.com/harlan-zw/nuxt-seo-utils/pull/231)
+- Canonical URLs now lowercase percent-encoded non-ASCII characters. `/CAF%C3%89` and `/café` now share one canonical. Paths that are already lowercase keep their canonical. [#215](https://github.com/harlan-zw/nuxt-seo-utils/pull/215)
+- Fallback titles and breadcrumb labels decode non-ASCII slugs. [#213](https://github.com/harlan-zw/nuxt-seo-utils/pull/213)
+- `hideRoot` works with `trailingSlash: true`. [#214](https://github.com/harlan-zw/nuxt-seo-utils/pull/214)
+- Nuxt 5: route rule `head` and `seoMeta` render again, and page directory images such as `pages/og-image.png` are served. [#225](https://github.com/harlan-zw/nuxt-seo-utils/pull/225), [#227](https://github.com/harlan-zw/nuxt-seo-utils/pull/227)
+- CSS minification keeps descendant spaces before pseudo selectors. [#222](https://github.com/harlan-zw/nuxt-seo-utils/pull/222)
+- Docs: `validateAppHead` is documented. Pagination canonical advice now follows Google. [#216](https://github.com/harlan-zw/nuxt-seo-utils/pull/216), [#224](https://github.com/harlan-zw/nuxt-seo-utils/pull/224), [#230](https://github.com/harlan-zw/nuxt-seo-utils/pull/230), [#233](https://github.com/harlan-zw/nuxt-seo-utils/pull/233)
+
+Thanks [@tberk](https://github.com/tberk) for the slug decoding, `hideRoot`, canonical and docs fixes.
+
 ## 9.1.2
 
 [Compare changes](https://github.com/harlan-zw/nuxt-seo-utils/compare/v9.1.1...v9.1.2)

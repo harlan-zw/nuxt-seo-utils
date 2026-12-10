@@ -128,7 +128,10 @@ export interface ModuleOptions {
    */
   serverOnlyCrawlerDefaults?: boolean
   /**
-   * When enabled, it will whitelist the query parameters that are allowed in the canonical URL.
+   * The query parameters to keep in the canonical URL. All other query parameters are stripped.
+   * Your list replaces the default list.
+   *
+   * @default ['page', 'search', 'q', 'category', 'tag']
    */
   canonicalQueryWhitelist?: string[]
   /**
@@ -437,8 +440,6 @@ export default defineNuxtPlugin((nuxtApp) => {
     const seoRuntimeConfig = defu(nuxt.options.runtimeConfig.public['seo-utils'] || {}, {
       canonicalQueryWhitelist: config.canonicalQueryWhitelist ?? [
         'page',
-        'sort',
-        'filter',
         'search',
         'q',
         'category',

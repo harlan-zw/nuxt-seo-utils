@@ -23,9 +23,19 @@ export default defineNuxtConfig({
 
   schemaOrg: { enabled: false },
 
+  // Nitro 3 resolves these on `event.context.routeRules`.
+  routeRules: {
+    '/': {
+      head: { meta: [{ name: 'route-rule-head', content: 'Nitro 3 route rule head' }] },
+      seoMeta: { author: 'Nitro 3 Route Rule Author' },
+    },
+  },
+
   seo: {
     debug: true,
-    metaDataFiles: false,
+    // `pages/og-image.png` reaches the page through `_seoUtilsPageImages` in route rules.
+    metaDataFiles: true,
+    serverOnlyCrawlerDefaults: true,
     redirects: {
       '/old': { to: '/', addedAt: '2026-10-01' },
       '/gone': { statusCode: 410, addedAt: '2026-10-01' },

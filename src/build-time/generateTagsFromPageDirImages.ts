@@ -108,15 +108,25 @@ export default async function generateTagsFromPageDirImages(nuxt: Nuxt = useNuxt
     })
   }
 
-  nuxt.hooks.hook('nitro:build:public-assets', (_nitro) => {
-    const publicDir = resolve(_nitro.options.output.dir, _nitro.options.output.publicDir)
-    nitroOutputMap.forEach(({ src, dest }) => {
-      const resolvedDest = resolve(publicDir, dest)
-      const destFolder = dirname(resolvedDest)
-      if (!fs.existsSync(destFolder))
-        fs.mkdirSync(destFolder, { recursive: true })
-      if (!fs.existsSync(resolvedDest))
-        fs.copyFileSync(src, resolvedDest)
-    })
+  if (nuxt.options.dev || !nitroOutputMap.length)
+    return
+
+  // Nitro lists public assets in its manifest when it copies them. Nitro 3 fires
+  // `nitro:build:public-assets` after the manifest, so a copy in that hook is never served.
+  // A staging directory registered as a public asset directory works on Nitro 2 and 3.
+  const stagingDir = resolve(nuxt.options.buildDir, 'seo-utils/page-images')
+  // `nuxt build` clears the build directory after module setup, so stage the files when the build starts.
+  nuxt.hooks.hook('build:before', () => {
+    fs.rmSync(stagingDir, { recursive: true, force: true })
+    for (const { src, dest } of nitroOutputMap) {
+      const resolvedDest = resolve(stagingDir, dest)
+      fs.mkdirSync(dirname(resolvedDest), { recursive: true })
+      fs.copyFileSync(src, resolvedDest)
+    }
+  })
+  nuxt.hooks.hook('nitro:config', (nitroConfig) => {
+    // Appended after the app public directory, so a file in `public/` wins.
+    nitroConfig.publicAssets ||= []
+    nitroConfig.publicAssets.push({ dir: stagingDir, maxAge: 0 })
   })
 }

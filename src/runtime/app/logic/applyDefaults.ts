@@ -8,6 +8,7 @@ import { useSiteConfig } from '#site-config/app/composables/useSiteConfig'
 import { createSitePathResolver } from '#site-config/app/composables/utils'
 import { resolveCanonicalUrl } from '../../shared/canonicalUrl'
 import { OG_URL_KEY } from '../../shared/derivedTagKeys'
+import { toOgLocale } from '../../shared/ogLocale'
 
 const LOCALE_UNDERSCORE_RE = /_/g
 
@@ -81,16 +82,7 @@ export function applyDefaults(): void {
 
   // og:locale is set at low priority so @nuxtjs/i18n can override it
   useSeoMeta({
-    ogLocale: () => {
-      const locale = resolveCurrentLocale()
-      if (locale) {
-        const l = locale.replace('-', '_')
-        if (l.includes('_')) {
-          return l
-        }
-      }
-      return false
-    },
+    ogLocale: () => toOgLocale(resolveCurrentLocale()),
   }, minimalPriority)
 
   const seoMeta: UseSeoMetaInput = {

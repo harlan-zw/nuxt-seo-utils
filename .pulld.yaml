@@ -1,2 +1,17 @@
 preset: strict
 prConformance: true
+classifierMode: observe
+
+systemProfile:
+  productType: library
+  description: Nuxt module (nuxt-seo-utils) providing automatic canonical URLs, Open Graph and Twitter meta tag derivation, Next.js-style public and page metadata files, route-rule SEO meta, breadcrumb and share-link composables, canonical host and static redirects, build-time and SSR head minification, i18n integration, and Nuxt DevTools UI.
+  highCostFailureModes:
+    - Generating wrong canonical URLs, relative og:image URLs, or redirect loops in canonical host and redirect middleware across downstream sites
+    - Breaking HTML or script escaping and head tag structure during build-time or SSR minification
+    - Overriding explicit user-defined SEO meta tags, route rules, or i18n locale and hreflang metadata
+    - Introducing unguarded Node-only imports, SSR-to-client hydration mismatches, or per-request CPU regressions in Nitro middleware and Nuxt plugins
+  invariants:
+    - User-provided head tags, useSeoMeta values, and route rules take precedence over automatic defaults and derived tags
+    - Canonical redirects only run in production with a configured site URL and guard against redirect loops
+    - Runtime code in src/runtime/** stays edge-compatible across Nuxt 4.6+, Nuxt 5, and Nitro without unintended Node-only imports
+    - Head minification and metadata file generation preserve valid HTML escaping and deterministic SSR output

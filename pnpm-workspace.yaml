@@ -61,7 +61,6 @@ packages:
   - '!examples/**'
 
 overrides:
-  '@nuxtjs/sitemap': https://pkg.pr.new/nuxt-modules/sitemap/@nuxtjs/sitemap@b0ff3faf7a29fb38c8b39137f5e86ae94ea86be3
   # 3.2.0's SSR transform rewrites `head.ssr = false` into invalid syntax.
   # Keep the Unhead packages aligned until an upstream patch is available.
   '@unhead/bundler': ^3.5.0
@@ -74,7 +73,6 @@ overrides:
   glob@>=9.0.0 <14.0.2: ^14.0.2
   katex@>=0.11.0 <0.18.2: ^0.18.2
   minimatch@>=7.0.0 <11.0.1: ^11.0.1
-  nuxt-schema-org: https://pkg.pr.new/harlan-zw/nuxt-schema-org/nuxt-schema-org@92d351e5b56e8bbcfb20951947a3354ffdf720c8
   nuxtseo-shared: ^6.0.4
   postcss-colormin: 9.0.6
   postcss-convert-values: 9.0.7
@@ -133,6 +131,7 @@ onlyBuiltDependencies:
 
 catalog:
   '@antfu/eslint-config': ^9.5.1
+  '@arethetypeswrong/cli': ^0.18.5
   '@nuxt/devtools-kit': 4.0.0-beta.7
   '@nuxt/kit': ^4.6.2
   '@nuxt/module-builder': 2.0.0-alpha.1

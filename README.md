@@ -8,7 +8,7 @@
 
 Nuxt SEO Utils is a collection of defaults and utilities to improve your Nuxt site's discoverability and shareability.
 
-While there are several features covering many aspects of SEO, it covers important defaults such as [automatic canonical URLs](https://nuxtseo.com/learn/controlling-crawlers/canonical-urls) and
+Its features cover many aspects of SEO, including important defaults such as [automatic canonical URLs](https://nuxtseo.com/learn/controlling-crawlers/canonical-urls) and
 [open graph tags](https://nuxtseo.com/learn/mastering-meta/open-graph).
 
 <p align="center">
@@ -26,7 +26,7 @@ While there are several features covering many aspects of SEO, it covers importa
 - ▲ Next.js inspired [Metadata Files](https://nextjs.org/docs/app/api-reference/file-conventions/metadata)
 - ✨ Use SEO meta in your nuxt.config (`app.seoMeta`) and route rules
 - 🤖 Adds meta tags (`og:title`, `og:description`, etc.) from page title and description
-- 🧙 Correct tags that need to be absolute (i.e `og:image`)
+- 🧙 Correct tags that need to be absolute (for example `og:image`)
 - 🧩 Site config template params `useHead({ titleTemplate: '%s %separator %site.name' })`
 - 🍞 Breadcrumb composable
 - 🧙 Best practice defaults and enhanced titles

@@ -19,7 +19,7 @@ function htmlLang(html: string) {
   return html.match(/<html[^>]*\slang="([^"]*)"/)?.[1]
 }
 
-// The troubleshooting and i18n guides document this behaviour. Update them if it changes.
+// The i18n guide documents this behaviour. Update it if this changes.
 describe('html lang with automaticDefaults', () => {
   it('uses the site config locale', async () => {
     expect(htmlLang(await $fetch('/') as string)).toBe('ja')
@@ -31,5 +31,9 @@ describe('html lang with automaticDefaults', () => {
 
   it('keeps the site config locale over a high tagPriority page lang', async () => {
     expect(htmlLang(await $fetch('/lang-override-priority') as string)).toBe('ja')
+  }, 30_000)
+
+  it('applies a page-level useHead lang with a low tagPriority', async () => {
+    expect(htmlLang(await $fetch('/lang-override-low') as string)).toBe('fr')
   }, 30_000)
 })

@@ -14,6 +14,7 @@ import {
   createResolver,
   defineNuxtModule,
   directoryToURL,
+  getNuxtVersion,
   hasNuxtModule,
 } from '@nuxt/kit'
 import { unpackMeta } from '@unhead/vue/utils'
@@ -64,7 +65,7 @@ export interface ModuleOptions {
   /**
    * Whether to infer Twitter metadata from Open Graph metadata.
    *
-   * @default true
+   * @default true on Nuxt 4, false on Nuxt 5
    */
   automaticTwitterTags: boolean
   /**
@@ -240,7 +241,7 @@ export default defineNuxtModule<ModuleOptions>({
       version: '>=5.0.0',
     },
   },
-  defaults: {
+  defaults: nuxt => ({
     enabled: true,
     debug: false,
     redirectToCanonicalSiteUrl: false,
@@ -257,12 +258,12 @@ export default defineNuxtModule<ModuleOptions>({
     extendNuxtConfigAppHeadTypes: true,
     setupNuxtConfigAppHeadWithMoreDefaults: true,
     automaticOgAndTwitterTags: true,
-    automaticTwitterTags: true,
+    automaticTwitterTags: Number.parseInt(getNuxtVersion(nuxt), 10) < 5,
     canonicalLowercase: true,
     validateAppHead: true,
     tagPriority: 'low',
     minify: { build: true, runtime: false },
-  },
+  }),
   async setup(config, nuxt) {
     const logger = useModuleLogger('nuxt-seo-utils', config, nuxt)
     if (config.enabled === false) {

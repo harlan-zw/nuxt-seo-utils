@@ -1,3 +1,10 @@
+## 9.2.1
+
+[Compare changes](https://github.com/harlan-zw/nuxt-seo-utils/compare/v9.2.0...v9.2.1)
+
+- Nuxt 5: SEO Utils no longer infers `twitter:card`. Set `seo.automaticTwitterTags: true` to opt in. [#237](https://github.com/harlan-zw/nuxt-seo-utils/pull/237)
+- Docs: the Unhead links in the introduction point to the current guides. [#236](https://github.com/harlan-zw/nuxt-seo-utils/pull/236)
+
 ## 9.2.0
 
 [Compare changes](https://github.com/harlan-zw/nuxt-seo-utils/compare/v9.1.2...v9.2.0)

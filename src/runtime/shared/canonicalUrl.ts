@@ -54,19 +54,19 @@ function encodeNonAsciiPath(path: string, lowercaseHex: boolean): string {
 function lowercasePath(path: string, locale: string | undefined): string {
   const lower = localeLowercase(locale)
   // Paths may arrive percent-encoded or decoded. Decode percent-encoded non-ASCII runs
-  // before lowercasing so É (%C3%89) and raw É produce the same canonical, then
-  // percent-encode any raw non-ASCII characters (including locale outputs like Turkish ı).
+  // before lowercasing so raw and encoded letters share their surrounding context (e.g.
+  // Greek final sigma in /AΣ and /A%CE%A3), then percent-encode all non-ASCII characters.
   // ASCII escapes such as %2F stay as they are.
-  const decodedLowered = path.replace(ENCODED_NON_ASCII_RE, (run) => {
+  const decoded = path.replace(ENCODED_NON_ASCII_RE, (run) => {
     try {
-      return encodeURIComponent(lower(decodeURIComponent(run)))
+      return decodeURIComponent(run)
     }
     catch {
       // not valid UTF-8
       return run
     }
   })
-  return encodeNonAsciiPath(lower(decodedLowered), true)
+  return encodeNonAsciiPath(lower(decoded), true)
 }
 
 function localeLowercase(locale: string | undefined): (value: string) => string {

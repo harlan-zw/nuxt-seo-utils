@@ -17,10 +17,10 @@ vi.mock('#site-config/server/composables/getSiteConfig', () => ({
 
 const redirectCanonicalModule = import('../../src/runtime/server/middleware/redirectCanonical')
 
-function createEvent(url: string, headers: Record<string, string> = {}) {
+function createEvent(url: string, headers: Record<string, string> = {}, method = 'GET') {
   return {
     url: new URL(url),
-    req: { headers: new Headers(headers) },
+    req: { method, headers: new Headers(headers) },
     res: { headers: new Headers() },
   }
 }
@@ -64,6 +64,10 @@ describe('redirectCanonical middleware', () => {
     ['absent', {}],
     ['https', { 'x-forwarded-proto': 'https' }],
     ['https first in list', { 'x-forwarded-proto': 'https, http' }],
+    ['overridden by cf-visitor https', { 'x-forwarded-proto': 'http', 'cf-visitor': '{"scheme":"https"}' }],
+    ['overridden by Forwarded proto=https', { 'x-forwarded-proto': 'http', 'forwarded': 'for=1.2.3.4;proto=https' }],
+    ['overridden by x-forwarded-ssl on', { 'x-forwarded-proto': 'http', 'x-forwarded-ssl': 'on' }],
+    ['overridden by front-end-https on', { 'x-forwarded-proto': 'http', 'front-end-https': 'on' }],
   ])('does not redirect on canonical host when x-forwarded-proto is %s', async (_label, extraHeaders) => {
     const handler = (await redirectCanonicalModule).default as (e: any) => unknown
     const event = createEvent('http://example.com/about', {
@@ -74,6 +78,30 @@ describe('redirectCanonical middleware', () => {
     handler(event)
 
     expect(state.sendRedirect).not.toHaveBeenCalled()
+  })
+
+  it('does not redirect when request URL protocol is already https', async () => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('https://example.com/about', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': 'http',
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).not.toHaveBeenCalled()
+  })
+
+  it('uses 308 for non-GET/HEAD HTTP to HTTPS upgrades so request bodies are preserved', async () => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/contact', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': 'http',
+    }, 'POST')
+
+    handler(event)
+
+    expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/contact', 308)
   })
 
   it('does not redirect HTTP when canonical site.url uses http', async () => {

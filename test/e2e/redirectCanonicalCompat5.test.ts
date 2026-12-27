@@ -58,7 +58,7 @@ describe('redirectToCanonicalSiteUrl with compatibilityVersion 5', () => {
     expect(res.headers.get('location')).toBe('https://example.com/about?ref=1')
   })
 
-  it('redirects http to https on the canonical host when x-forwarded-proto is http', async () => {
+  it('does not redirect http to https on the canonical host when configured as boolean true', async () => {
     const res = await fetch(`${origin}/about?ref=1`, {
       headers: {
         'x-forwarded-host': 'example.com',
@@ -66,7 +66,6 @@ describe('redirectToCanonicalSiteUrl with compatibilityVersion 5', () => {
       },
       redirect: 'manual',
     })
-    expect(res.status).toBe(301)
-    expect(res.headers.get('location')).toBe('https://example.com/about?ref=1')
+    expect(res.status).toBe(200)
   })
 })

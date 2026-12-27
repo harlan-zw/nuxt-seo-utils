@@ -47,12 +47,15 @@ describe('normaliseCanonicalUrl', () => {
       .toBe('https://example.com/istanbul')
   })
 
-  it('lowercases encoded and raw Unicode letters in full context', () => {
+  it('lowercases encoded and raw Unicode letters in full context without ASCII escapes supplying letter context', () => {
     // Greek final sigma (Σ after a letter) lowercases to ς (%cf%82) whether raw or percent-encoded
     expect(normaliseCanonicalUrl('https://example.com/AΣ', { lowercase: true, locale: 'el-GR' }))
       .toBe('https://example.com/a%cf%82')
     expect(normaliseCanonicalUrl('https://example.com/A%CE%A3', { lowercase: true, locale: 'el-GR' }))
       .toBe('https://example.com/a%cf%82')
+    // %2F is an escaped slash, so its hex F must not make a following Σ word-final
+    expect(normaliseCanonicalUrl('https://example.com/A%2F%CE%A3', { lowercase: true, locale: 'el-GR' }))
+      .toBe('https://example.com/a%2f%cf%83')
   })
 
   it('keeps ASCII escapes and invalid UTF-8 escaped', () => {

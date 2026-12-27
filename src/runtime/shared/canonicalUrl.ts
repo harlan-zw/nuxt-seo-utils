@@ -5,6 +5,8 @@ const LOCALE_UNDERSCORE_RE = /_/g
 const DEFAULT_LOCALE = 'en'
 // a run of percent-encoded bytes from 0x80 up, which is how UTF-8 characters outside ASCII appear in a path
 const ENCODED_NON_ASCII_RE = /(?:%[89a-f][\da-f])+/gi
+// a single percent-encoded ASCII byte (0x00-0x7F), such as %2F
+const ENCODED_ASCII_RE = /(%[0-7][\da-f])/gi
 // raw characters outside US-ASCII in a path segment (e.g. decoded UTF-8 from vue-router)
 const RAW_NON_ASCII_RE = /\P{ASCII}+/gu
 const HAS_NON_ASCII_RE = /\P{ASCII}/u
@@ -53,20 +55,24 @@ function encodeNonAsciiPath(path: string, lowercaseHex: boolean): string {
 
 function lowercasePath(path: string, locale: string | undefined): string {
   const lower = localeLowercase(locale)
-  // Paths may arrive percent-encoded or decoded. Decode percent-encoded non-ASCII runs
-  // before lowercasing so raw and encoded letters share their surrounding context (e.g.
-  // Greek final sigma in /AΣ and /A%CE%A3), then percent-encode all non-ASCII characters.
-  // ASCII escapes such as %2F stay as they are.
-  const decoded = path.replace(ENCODED_NON_ASCII_RE, (run) => {
-    try {
-      return decodeURIComponent(run)
-    }
-    catch {
-      // not valid UTF-8
-      return run
-    }
-  })
-  return encodeNonAsciiPath(lower(decoded), true)
+  // Paths may arrive percent-encoded or decoded. Keep escaped ASCII bytes (such as %2F)
+  // opaque so their hex digits never supply letter context to adjacent Unicode characters,
+  // while decoding percent-encoded non-ASCII runs before lowercasing so raw and encoded
+  // letters share context (e.g. Greek final sigma in /AΣ and /A%CE%A3).
+  return path.split(ENCODED_ASCII_RE).map((part, index) => {
+    if (index % 2 === 1)
+      return part.toLowerCase()
+    const decoded = part.replace(ENCODED_NON_ASCII_RE, (run) => {
+      try {
+        return decodeURIComponent(run)
+      }
+      catch {
+        // not valid UTF-8
+        return run
+      }
+    })
+    return encodeNonAsciiPath(lower(decoded), true)
+  }).join('')
 }
 
 function localeLowercase(locale: string | undefined): (value: string) => string {

@@ -1,4 +1,5 @@
 import type { Redirects } from './build-time/redirects'
+import type { RedirectToCanonicalSiteUrlOption } from './runtime/shared/canonicalRedirect'
 import type { MetaFlatSerializable } from './runtime/types'
 import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
@@ -35,8 +36,10 @@ import { setupRedirects } from './build-time/setupRedirects.ts'
 import { collectUserAppHead, formatAppHeadDiagnostic, validateAppHead } from './build-time/validateAppHead.ts'
 import { formatRenderingDiagnostic, validateRendering } from './build-time/validateRendering.ts'
 import { setupDevToolsUI } from './build/devtools.ts'
+import { resolveCanonicalRedirectOptions } from './runtime/shared/canonicalRedirect.ts'
 
 export type { GoneUrl, MovedUrl, RedirectDate, RedirectInput, Redirects } from './build-time/redirects'
+export type { RedirectToCanonicalSiteUrlOption, RedirectToCanonicalSiteUrlOptions } from './runtime/shared/canonicalRedirect'
 
 export interface ModuleOptions {
   /**
@@ -139,16 +142,17 @@ export interface ModuleOptions {
    */
   canonicalLowercase?: boolean
   /**
-   * When enabled, it will redirect any request to the canonical domain (site url) using a 301 redirect on non-dev environments.
+   * When enabled, redirects requests to the canonical `site.url` on non-dev environments.
    *
-   * E.g if the site url is 'www.example.com' and the user visits 'example.com',
-   * they will be redirected to 'www.example.com'.
-   *
-   * This is useful for SEO as it prevents duplicate content and consolidates page rank.
+   * - `true`: Redirects mismatched hosts only (`{ host: true, protocol: false }`).
+   * - `false`: Disabled.
+   * - `{ host?: boolean, protocol?: boolean }`: Toggle host and protocol redirects independently.
+   *   `host` defaults to `true`. `protocol` defaults to `false`; only enable `protocol: true` when a
+   *   trusted TLS-terminating proxy sets `x-forwarded-proto` to the client-facing scheme.
    *
    * @default false
    */
-  redirectToCanonicalSiteUrl?: boolean
+  redirectToCanonicalSiteUrl?: RedirectToCanonicalSiteUrlOption
 
   /**
    * Old URLs keyed by path, without `app.baseURL`. A trailing `/**` matches the path and every path below it.
@@ -413,7 +417,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 
     const headTemplateParams = (nuxt.options.app.head as Record<string, any> | undefined)?.templateParams as Record<string, any> | undefined
     // add redirect middleware
-    if (!nuxt.options.dev && config.redirectToCanonicalSiteUrl) {
+    const canonicalRedirect = resolveCanonicalRedirectOptions(config.redirectToCanonicalSiteUrl)
+    nuxt.options.runtimeConfig['seo-utils-canonical-redirect'] = canonicalRedirect
+    if (!nuxt.options.dev && (canonicalRedirect.host || canonicalRedirect.protocol)) {
       addServerHandler({
         handler: resolve(runtimeDir, './server/middleware/redirectCanonical'),
         middleware: true,

@@ -104,10 +104,15 @@ export default defineEventHandler((e) => {
   if (e.req.headers.get('x-nuxt-seo-redirected') || host.includes('http') || host.replace('https://', '').includes(':')) {
     return
   }
-  const isHostMismatch = canonicalRedirect.host && host.split(':')[0] !== siteConfigHostName.split(':')[0]
+  const isSameHost = host.split(':')[0] === siteConfigHostName.split(':')[0]
+  const isHostMismatch = canonicalRedirect.host && !isSameHost
   // Only upgrade HTTP to HTTPS when explicitly opted in (`redirectToCanonicalSiteUrl: { protocol: true }`),
   // a trusted proxy sends `x-forwarded-proto: http`, and no other header indicates upstream HTTPS.
-  const isProtocolMismatch = canonicalRedirect.protocol && siteConfigUrl.protocol === 'https:' && isExplicitHttpRequest(e)
+  // When `host: false`, limit protocol upgrades to the canonical host so alias hosts are not rewritten.
+  const isProtocolMismatch = canonicalRedirect.protocol
+    && (canonicalRedirect.host || isSameHost)
+    && siteConfigUrl.protocol === 'https:'
+    && isExplicitHttpRequest(e)
   // if origin doesn't match site, do a redirect
   // we need to avoid redirect loops so check if the origin is already a redirect
   if (isHostMismatch || isProtocolMismatch) {

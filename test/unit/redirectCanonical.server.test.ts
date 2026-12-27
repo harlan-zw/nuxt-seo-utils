@@ -198,7 +198,7 @@ describe('redirectCanonical middleware', () => {
     expect(state.sendRedirect).not.toHaveBeenCalled()
   })
 
-  it('supports protocol-only mode when host is explicitly disabled', async () => {
+  it('supports protocol-only mode when host is explicitly disabled without rewriting alias hosts', async () => {
     state.runtimeConfig = { 'seo-utils-canonical-redirect': { host: false, protocol: true } }
     const handler = (await redirectCanonicalModule).default as (e: any) => unknown
 
@@ -207,6 +207,13 @@ describe('redirectCanonical middleware', () => {
       'x-forwarded-proto': 'https',
     })
     handler(otherHostHttps)
+    expect(state.sendRedirect).not.toHaveBeenCalled()
+
+    const otherHostHttp = createEvent('http://www.example.com/about', {
+      'x-forwarded-host': 'www.example.com',
+      'x-forwarded-proto': 'http',
+    })
+    handler(otherHostHttp)
     expect(state.sendRedirect).not.toHaveBeenCalled()
 
     const sameHostHttp = createEvent('http://example.com/about', {

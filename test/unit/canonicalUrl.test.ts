@@ -8,10 +8,10 @@ describe('normaliseCanonicalUrl', () => {
     vi.restoreAllMocks()
   })
 
-  it('lowercases the host without locale rules', () => {
-    // Turkish maps I to dotless ı. A host with ı is a different host.
+  it('lowercases the host without locale rules and percent-encodes locale non-ASCII path output', () => {
+    // Turkish maps I to dotless ı (%c4%b1). A host with ı is a different host.
     expect(normaliseCanonicalUrl('https://EXAMPLE.IO/Iletisim', { lowercase: true, locale: 'tr-TR' }))
-      .toBe(`https://example.io/${'Iletisim'.toLocaleLowerCase('tr-TR')}`)
+      .toBe('https://example.io/%c4%b1letisim')
   })
 
   it('keeps the query and the hash as authored', () => {
@@ -52,9 +52,31 @@ describe('normaliseCanonicalUrl', () => {
       .toBe('https://example.com/a%2fb/%c3')
   })
 
-  it('keeps the URL when lowercase is off', () => {
+  it('keeps ASCII URLs unchanged when lowercase is off', () => {
     expect(normaliseCanonicalUrl('https://EXAMPLE.com/Blog?Q=A', { lowercase: false }))
       .toBe('https://EXAMPLE.com/Blog?Q=A')
+  })
+
+  it('percent-encodes raw non-ASCII path segments when lowercase is on', () => {
+    expect(normaliseCanonicalUrl('https://example.com/clans/constelação', { lowercase: true, locale: 'pt-BR' }))
+      .toBe('https://example.com/clans/constela%c3%a7%c3%a3o')
+    expect(normaliseCanonicalUrl('https://example.com/clans/ConstelAção', { lowercase: true, locale: 'pt-BR' }))
+      .toBe('https://example.com/clans/constela%c3%a7%c3%a3o')
+    expect(normaliseCanonicalUrl('https://example.com/CAFÉ', { lowercase: true, locale: 'fr-FR' }))
+      .toBe('https://example.com/caf%c3%a9')
+    expect(normaliseCanonicalUrl('/clans/constelação', { lowercase: true, locale: 'pt-BR' }))
+      .toBe('/clans/constela%c3%a7%c3%a3o')
+  })
+
+  it('percent-encodes raw non-ASCII path segments when lowercase is off while keeping escapes, casing, query, and hash', () => {
+    expect(normaliseCanonicalUrl('https://EXAMPLE.com/clans/Constelação', { lowercase: false }))
+      .toBe('https://EXAMPLE.com/clans/Constela%C3%A7%C3%A3o')
+    expect(normaliseCanonicalUrl('https://example.com/A%2FB/constelação?q=café#seção', { lowercase: false }))
+      .toBe('https://example.com/A%2FB/constela%C3%A7%C3%A3o?q=café#seção')
+    expect(normaliseCanonicalUrl('https://EXAMPLE.com/Blog?q=café#seção', { lowercase: false }))
+      .toBe('https://EXAMPLE.com/Blog?q=café#seção')
+    expect(normaliseCanonicalUrl('/clans/Constelação', { lowercase: false }))
+      .toBe('/clans/Constela%C3%A7%C3%A3o')
   })
 })
 

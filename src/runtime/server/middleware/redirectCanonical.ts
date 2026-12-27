@@ -9,6 +9,10 @@ function getForwardedHost(e: Parameters<typeof getRequestHeader>[0]): string {
   return getRequestHeader(e, 'x-forwarded-host')?.split(',')[0]?.trim() || getRequestHeader(e, 'host') || ''
 }
 
+function getForwardedProto(e: Parameters<typeof getRequestHeader>[0]): string {
+  return getRequestHeader(e, 'x-forwarded-proto')?.split(',')[0]?.trim().toLowerCase() || ''
+}
+
 export default defineEventHandler((e) => {
   // avoid redirecting in prerender mode
   if (import.meta.prerender) {
@@ -27,15 +31,20 @@ export default defineEventHandler((e) => {
   if (!siteConfig.url || siteConfig.env !== 'production') {
     return
   }
-  const siteConfigHostName = new URL(e.url.pathname, siteConfig.url).host
+  const siteConfigUrl = new URL(e.url.pathname, siteConfig.url)
+  const siteConfigHostName = siteConfigUrl.host
   const host = getForwardedHost(e)
   // check for redirect header
   if (e.req.headers.get('x-nuxt-seo-redirected') || host.includes('http') || host.replace('https://', '').includes(':')) {
     return
   }
+  const isHostMismatch = host.split(':')[0] !== siteConfigHostName.split(':')[0]
+  // Only upgrade HTTP to HTTPS when a proxy explicitly sends `x-forwarded-proto: http`.
+  // Never redirect when the header is absent, to avoid loops behind TLS-terminating proxies.
+  const isProtocolMismatch = siteConfigUrl.protocol === 'https:' && getForwardedProto(e) === 'http'
   // if origin doesn't match site, do a redirect
   // we need to avoid redirect loops so check if the origin is already a redirect
-  if (host.split(':')[0] !== siteConfigHostName.split(':')[0]) {
+  if (isHostMismatch || isProtocolMismatch) {
     // set a header to avoid redirect loops
     e.res.headers.set('x-nuxt-seo-redirected', 'true')
     return sendRedirect(e, joinURL(siteConfig.url, e.url.pathname + e.url.search), 301)

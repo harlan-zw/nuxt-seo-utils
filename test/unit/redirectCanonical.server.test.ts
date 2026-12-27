@@ -1,0 +1,117 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const state = vi.hoisted(() => ({
+  siteConfig: { url: 'https://example.com', env: 'production' },
+  sendRedirect: vi.fn((_event: unknown, location: string, code?: number) => ({ location, code })),
+}))
+
+vi.mock('nuxt/server', () => ({
+  defineEventHandler: (fn: (event: any) => unknown) => fn,
+  getRequestHeader: (event: { req: { headers: Headers } }, name: string) => event.req.headers.get(name) ?? undefined,
+  sendRedirect: state.sendRedirect,
+}))
+
+vi.mock('#site-config/server/composables/getSiteConfig', () => ({
+  getSiteConfig: () => state.siteConfig,
+}))
+
+const redirectCanonicalModule = import('../../src/runtime/server/middleware/redirectCanonical')
+
+function createEvent(url: string, headers: Record<string, string> = {}) {
+  return {
+    url: new URL(url),
+    req: { headers: new Headers(headers) },
+    res: { headers: new Headers() },
+  }
+}
+
+describe('redirectCanonical middleware', () => {
+  beforeEach(() => {
+    state.siteConfig = { url: 'https://example.com', env: 'production' }
+    state.sendRedirect.mockClear()
+  })
+
+  it('redirects HTTP to HTTPS with 301 when x-forwarded-proto is explicitly http', async () => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/about?ref=1', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': 'http',
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/about?ref=1', 301)
+    expect(event.res.headers.get('x-nuxt-seo-redirected')).toBe('true')
+  })
+
+  it.each([
+    'HTTP',
+    'http, https',
+    '  Http , https ',
+  ])('redirects when first comma-separated x-forwarded-proto value is http (%s)', async (proto) => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/blog', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': proto,
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/blog', 301)
+  })
+
+  it.each([
+    ['absent', {}],
+    ['https', { 'x-forwarded-proto': 'https' }],
+    ['https first in list', { 'x-forwarded-proto': 'https, http' }],
+  ])('does not redirect on canonical host when x-forwarded-proto is %s', async (_label, extraHeaders) => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/about', {
+      'x-forwarded-host': 'example.com',
+      ...extraHeaders,
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).not.toHaveBeenCalled()
+  })
+
+  it('does not redirect HTTP when canonical site.url uses http', async () => {
+    state.siteConfig = { url: 'http://example.com', env: 'production' }
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/about', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': 'http',
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).not.toHaveBeenCalled()
+  })
+
+  it('skips protocol redirect when x-nuxt-seo-redirected header is already set', async () => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://example.com/about', {
+      'x-forwarded-host': 'example.com',
+      'x-forwarded-proto': 'http',
+      'x-nuxt-seo-redirected': 'true',
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).not.toHaveBeenCalled()
+  })
+
+  it('redirects mismatched hosts to canonical site.url', async () => {
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('https://www.example.com/about?ref=1', {
+      'x-forwarded-host': 'www.example.com',
+      'x-forwarded-proto': 'https',
+    })
+
+    handler(event)
+
+    expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/about?ref=1', 301)
+    expect(event.res.headers.get('x-nuxt-seo-redirected')).toBe('true')
+  })
+})

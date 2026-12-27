@@ -5,6 +5,9 @@ const LOCALE_UNDERSCORE_RE = /_/g
 const DEFAULT_LOCALE = 'en'
 // a run of percent-encoded bytes from 0x80 up, which is how UTF-8 characters outside ASCII appear in a path
 const ENCODED_NON_ASCII_RE = /(?:%[89a-f][\da-f])+/gi
+// raw characters outside US-ASCII in a path segment (e.g. decoded UTF-8 from vue-router)
+const RAW_NON_ASCII_RE = /\P{ASCII}+/gu
+const HAS_NON_ASCII_RE = /\P{ASCII}/u
 
 export interface CanonicalUrlOptions {
   lowercase: boolean
@@ -17,8 +20,15 @@ export interface CanonicalUrlOptions {
  * share links, and Schema.org breadcrumb items. Navigation links never pass through it.
  */
 export function normaliseCanonicalUrl(url: string, { lowercase, locale }: CanonicalUrlOptions): string {
-  if (!lowercase)
-    return url
+  if (!lowercase) {
+    if (!HAS_NON_ASCII_RE.test(url))
+      return url
+    const parsed = parseURL(url)
+    if (!HAS_NON_ASCII_RE.test(parsed.pathname))
+      return url
+    parsed.pathname = encodeNonAsciiPath(parsed.pathname, false)
+    return stringifyParsedURL(parsed)
+  }
   const parsed = parseURL(url)
   // Locale rules apply to the path only. A Turkish ı in the host names another host,
   // and query values and the hash keep their meaning only as authored.
@@ -28,10 +38,25 @@ export function normaliseCanonicalUrl(url: string, { lowercase, locale }: Canoni
   return stringifyParsedURL(parsed)
 }
 
+function encodeNonAsciiPath(path: string, lowercaseHex: boolean): string {
+  return path.replace(RAW_NON_ASCII_RE, (run) => {
+    try {
+      const encoded = encodeURIComponent(run)
+      return lowercaseHex ? encoded.toLowerCase() : encoded
+    }
+    catch {
+      // lone surrogate or invalid UTF-16
+      return run
+    }
+  })
+}
+
 function lowercasePath(path: string, locale: string | undefined): string {
   const lower = localeLowercase(locale)
-  // Paths arrive percent-encoded, so a non-ASCII letter such as É (%C3%89) has to be
-  // decoded before it can be lowercased. ASCII escapes such as %2F stay as they are.
+  // Paths may arrive percent-encoded or decoded. Decode percent-encoded non-ASCII runs
+  // before lowercasing so É (%C3%89) and raw É produce the same canonical, then
+  // percent-encode any raw non-ASCII characters (including locale outputs like Turkish ı).
+  // ASCII escapes such as %2F stay as they are.
   const decodedLowered = path.replace(ENCODED_NON_ASCII_RE, (run) => {
     try {
       return encodeURIComponent(lower(decodeURIComponent(run)))
@@ -41,7 +66,7 @@ function lowercasePath(path: string, locale: string | undefined): string {
       return run
     }
   })
-  return lower(decodedLowered)
+  return encodeNonAsciiPath(lower(decodedLowered), true)
 }
 
 function localeLowercase(locale: string | undefined): (value: string) => string {

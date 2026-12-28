@@ -170,6 +170,19 @@ describe('redirectCanonical middleware', () => {
     expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/contact', 308)
   })
 
+  it('uses 308 for combined host and HTTP to HTTPS upgrades on non-GET/HEAD requests', async () => {
+    state.runtimeConfig = { 'seo-utils-canonical-redirect': { host: true, protocol: true } }
+    const handler = (await redirectCanonicalModule).default as (e: any) => unknown
+    const event = createEvent('http://www.example.com/contact', {
+      'x-forwarded-host': 'www.example.com',
+      'x-forwarded-proto': 'http',
+    }, 'POST')
+
+    handler(event)
+
+    expect(state.sendRedirect).toHaveBeenCalledWith(event, 'https://example.com/contact', 308)
+  })
+
   it('does not redirect HTTP when canonical site.url uses http', async () => {
     state.runtimeConfig = { 'seo-utils-canonical-redirect': { host: true, protocol: true } }
     state.siteConfig = { url: 'http://example.com', env: 'production' }

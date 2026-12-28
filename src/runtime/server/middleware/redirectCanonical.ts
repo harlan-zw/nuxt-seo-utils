@@ -119,7 +119,7 @@ export default defineEventHandler((e) => {
     // set a header to avoid redirect loops
     e.res.headers.set('x-nuxt-seo-redirected', 'true')
     const method = e.req.method?.toUpperCase()
-    const status = !isHostMismatch && method && method !== 'GET' && method !== 'HEAD' ? 308 : 301
+    const status = isProtocolMismatch && method && method !== 'GET' && method !== 'HEAD' ? 308 : 301
     return sendRedirect(e, joinURL(siteConfig.url, e.url.pathname + e.url.search), status)
   }
 })

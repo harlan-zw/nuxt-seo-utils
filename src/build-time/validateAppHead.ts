@@ -1,7 +1,5 @@
 import type { Nuxt } from '@nuxt/schema'
-import type { UnsupportedSocialImageFormat } from '../runtime/shared/socialImage.ts'
 import { unpackMeta } from '@unhead/vue/utils'
-import { ABSOLUTE_URL_RE, getUnsupportedSocialImageFormat } from '../runtime/shared/socialImage.ts'
 
 /**
  * A head entry as authored in `nuxt.config`. Values stay `unknown` because the user
@@ -59,14 +57,13 @@ export type AppHeadDiagnostic
     | { _tag: 'TitleTemplateMissingPlaceholder', level: 'warn', titleTemplate: string }
     | { _tag: 'SiteNameMismatch', level: 'warn', head: string, site?: string }
     | { _tag: 'RelativeSocialImage', level: 'warn', tag: string, src: string }
-    | { _tag: 'UnsupportedSocialImageFormat', level: 'warn', tag: string, src: string, format: UnsupportedSocialImageFormat }
     | { _tag: 'RobotsModuleConflict', level: 'warn', content: string }
 
 const NUXT_DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1'
 const UNDERSCORE_RE = /_/g
 const HYPHEN_RE = /-/g
 const WS_RE = /\s+/g
-const SOCIAL_IMAGE_KEYS = new Set(['og:image', 'og:image:url', 'og:image:secure_url', 'twitter:image', 'twitter:image:src'])
+const ABSOLUTE_SRC_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i
 
 /** `robots` values that repeat the crawler default. */
 const NOOP_ROBOTS = new Set(['index', 'follow', 'all', 'index,follow', 'follow,index'])
@@ -249,14 +246,8 @@ function checkMeta(ctx: AppHeadContext, groups: HeadEntry[][], diagnostics: AppH
       if (key === 'description' && content && ctx.mergeWithSiteConfig !== false && content === asString(ctx.siteConfig?.description))
         diagnostics.push({ _tag: 'RedundantTag', level: 'info', tag: 'description', reason: 'nuxt-seo-utils sets it from your site config.' })
 
-      if ((key === 'og:image' || key === 'twitter:image') && content && !ABSOLUTE_URL_RE.test(content) && !asString(ctx.siteConfig?.url))
+      if ((key === 'og:image' || key === 'twitter:image') && content && !ABSOLUTE_SRC_RE.test(content) && !asString(ctx.siteConfig?.url))
         diagnostics.push({ _tag: 'RelativeSocialImage', level: 'warn', tag: key, src: content })
-
-      if (SOCIAL_IMAGE_KEYS.has(key) && content) {
-        const format = getUnsupportedSocialImageFormat(content)
-        if (format)
-          diagnostics.push({ _tag: 'UnsupportedSocialImageFormat', level: 'warn', tag: key, src: content, format })
-      }
     }
   }
 }
@@ -347,8 +338,6 @@ export function formatAppHeadDiagnostic(diagnostic: AppHeadDiagnostic): string {
         : `\`og:site_name\` is "${diagnostic.head}" but no site \`name\` is set. Set \`site.name\` to "${diagnostic.head}" and remove the meta tag, nuxt-seo-utils then sets it from your site config.`
     case 'RelativeSocialImage':
       return `\`${diagnostic.tag}\` is "${diagnostic.src}" and no site \`url\` is set. Crawlers need an absolute URL. Set \`site.url\`.`
-    case 'UnsupportedSocialImageFormat':
-      return `\`${diagnostic.tag}\` is "${diagnostic.src}". Social crawlers reject ${diagnostic.format.toUpperCase()} images. Use PNG, JPEG, or WebP instead.`
     case 'RobotsModuleConflict':
       return `\`robots\` is "${diagnostic.content}" in \`app.head\` while @nuxtjs/robots is installed. The two fight over the tag. Configure it through the robots module instead.`
   }

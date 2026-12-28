@@ -271,39 +271,6 @@ describe('dead and conflicting tags', () => {
       siteConfig: { url: 'https://example.com' },
     })).toEqual([])
   })
-
-  it.each([
-    ['og:image', { property: 'og:image', content: 'https://example.com/og.svg' }, 'svg'],
-    ['og:image', { property: 'og:image', content: 'https://example.com/og.AVIF?w=1200#hero' }, 'avif'],
-    ['twitter:image', { name: 'twitter:image', content: '/card.svg?v=2' }, 'svg'],
-    ['twitter:image:src', { name: 'twitter:image:src', content: 'https://example.com/card.avif' }, 'avif'],
-    ['og:image:secure_url', { property: 'og:image:secure_url', content: 'https://example.com/card.SVG' }, 'svg'],
-  ] as const)('flags unsupported social image format for %s (%s)', (tag, entry, format) => {
-    const diagnostics = validateAppHead({
-      head: { meta: [entry] },
-      siteConfig: { url: 'https://example.com' },
-    })
-    expect(diagnostics).toEqual([
-      { _tag: 'UnsupportedSocialImageFormat', level: 'warn', tag, src: entry.content, format },
-    ])
-    const formatted = formatAppHeadDiagnostic(diagnostics[0]!)
-    expect(formatted).toContain(tag)
-    expect(formatted).toContain(format.toUpperCase())
-  })
-
-  it.each([
-    'https://example.com/og.png',
-    'https://example.com/og.jpg?v=1',
-    'https://example.com/og.webp#top',
-    'https://example.com/svg/og.png',
-    'https://example.com/og?format=svg',
-    'https://example.com/logo.svg.png',
-  ])('accepts supported social image URL %s', (content) => {
-    expect(validateAppHead({
-      head: { meta: [{ property: 'og:image', content }] },
-      siteConfig: { url: 'https://example.com' },
-    })).toEqual([])
-  })
 })
 
 describe('clean configs', () => {

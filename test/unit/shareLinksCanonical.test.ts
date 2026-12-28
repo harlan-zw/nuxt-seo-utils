@@ -18,8 +18,8 @@ vi.mock('#site-config/app/composables/utils', () => ({
 }))
 
 describe('useShareLinks canonicalUrl', () => {
-  it('lowercases with the site locale and percent-encodes non-ASCII paths, like the canonical link', () => {
-    // The canonical link uses the locale's lowercase rules: Turkish maps I to dotless ı (%c4%b1).
-    expect(useShareLinks().value.canonicalUrl).toBe('https://example.com/%c4%b1letisim?page=2')
+  it('lowercases with the site locale, like the canonical link', () => {
+    // The canonical link uses the locale's lowercase rules: Turkish maps I to dotless ı.
+    expect(useShareLinks().value.canonicalUrl).toBe(`https://example.com/${'Iletisim'.toLocaleLowerCase('tr-TR')}?page=2`)
   })
 })

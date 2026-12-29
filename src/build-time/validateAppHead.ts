@@ -249,10 +249,10 @@ function checkMeta(ctx: AppHeadContext, groups: HeadEntry[][], diagnostics: AppH
       if (key === 'description' && content && ctx.mergeWithSiteConfig !== false && content === asString(ctx.siteConfig?.description))
         diagnostics.push({ _tag: 'RedundantTag', level: 'info', tag: 'description', reason: 'nuxt-seo-utils sets it from your site config.' })
 
-      if ((key === 'og:image' || key === 'twitter:image') && content && !ABSOLUTE_URL_RE.test(content) && !asString(ctx.siteConfig?.url))
-        diagnostics.push({ _tag: 'RelativeSocialImage', level: 'warn', tag: key, src: content })
-
       if (SOCIAL_IMAGE_KEYS.has(key) && content) {
+        if (!ABSOLUTE_URL_RE.test(content) && !asString(ctx.siteConfig?.url))
+          diagnostics.push({ _tag: 'RelativeSocialImage', level: 'warn', tag: key, src: content })
+
         const format = getUnsupportedSocialImageFormat(content)
         if (format)
           diagnostics.push({ _tag: 'UnsupportedSocialImageFormat', level: 'warn', tag: key, src: content, format })

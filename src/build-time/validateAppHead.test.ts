@@ -265,6 +265,19 @@ describe('dead and conflicting tags', () => {
     ])
   })
 
+  it.each([
+    ['og:image', { property: 'og:image', content: '//cdn.example.com/og.png' }],
+    ['og:image', { property: 'og:image', content: 'data:image/svg+xml,<svg/>' }],
+    ['og:image:secure_url', { property: 'og:image:secure_url', content: '/og.png' }],
+    ['twitter:image:src', { name: 'twitter:image:src', content: '/card.png' }],
+  ] as const)('flags non-http(s) social image for %s when no site url is set', (tag, entry) => {
+    expect(validateAppHead({
+      head: { meta: [entry] },
+    })).toEqual([
+      { _tag: 'RelativeSocialImage', level: 'warn', tag, src: entry.content },
+    ])
+  })
+
   it('accepts a relative social image once a site url is set', () => {
     expect(validateAppHead({
       head: { meta: [{ property: 'og:image', content: '/og.png' }] },

@@ -78,7 +78,7 @@ export default defineNuxtConfig({
     automaticOgAndTwitterTags: true,
     automaticTwitterTags: true,
     fallbackTitle: true,
-    canonicalQueryWhitelist: ['page', 'sort', 'filter', 'search', 'q', 'category', 'tag'],
+    canonicalQueryWhitelist: ['page', 'search', 'q', 'category', 'tag'],
     redirectToCanonicalSiteUrl: false,
     debug: false
   }

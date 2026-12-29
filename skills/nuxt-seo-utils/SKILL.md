@@ -33,7 +33,7 @@ With the defaults, every page gets:
 
 - `<title>` from the template `%s %separator %siteName`. The separator is `|`. Change it with `site.separator`.
 - A fallback title from the last path segment, title cased: `/blog/my-post` becomes `My Post`. `definePageMeta({ title })` sets it with a static string.
-- `<link rel="canonical">` from `site.url` and the route path, lowercased, with only these query keys kept: `page`, `sort`, `filter`, `search`, `q`, `category`, `tag`.
+- `<link rel="canonical">` from `site.url` and the route path, lowercased, with only these query keys kept: `page`, `search`, `q`, `category`, `tag`. It drops `sort` and `filter`.
 - `og:url` (the resolved canonical, including one a page sets), `og:type` (`website`), `og:site_name` (`site.name`), and `description` from `site.description`.
 - `og:title` and `og:description`, inferred from the title and description.
 - `twitter:card`. It is `summary_large_image` when an `og:image` or `twitter:image` resolves, else `summary`.
@@ -172,6 +172,7 @@ Older limits:
 - 8.5.2 and earlier: `BreadcrumbList` item URLs keep the route case, and `useShareLinks()` lowercases without the site locale.
 - 8.5.2 and earlier: `seo.meta` and `public/og-image.png` beat route rule `seoMeta` and `pages/**/og-image.png`. Put the route value in the page with `useSeoMeta()`.
 - `automaticTwitterTags: false` (removes `twitter:card`) arrived in 8.5.0.
+- 9.x and earlier: the default canonical keeps `sort` and `filter`. To keep them, set `canonicalQueryWhitelist: ['page', 'sort', 'filter', 'search', 'q', 'category', 'tag']`.
 
 ## Config
 

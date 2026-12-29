@@ -20,6 +20,13 @@ export default defineConfig({
         },
       }),
       defineProject({
+        define: { 'import.meta.dev': true },
+        test: {
+          name: 'unit-dev',
+          include: ['./test/unit/**/*.dev.test.ts'],
+        },
+      }),
+      defineProject({
         test: {
           name: 'unit',
           include: [
@@ -27,7 +34,7 @@ export default defineConfig({
             './src/**/*.test.ts',
             './devtools/lib/**/*.test.ts',
           ],
-          exclude: ['./test/unit/**/*.server.test.ts'],
+          exclude: ['./test/unit/**/*.server.test.ts', './test/unit/**/*.dev.test.ts'],
         },
       }),
       defineProject({

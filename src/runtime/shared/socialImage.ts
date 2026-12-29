@@ -2,7 +2,7 @@ import { parseURL } from 'ufo'
 
 export type UnsupportedSocialImageFormat = 'svg' | 'avif'
 
-export const ABSOLUTE_URL_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i
+export const ABSOLUTE_URL_RE = /^https?:\/\//i
 
 const UNSUPPORTED_SOCIAL_IMAGE_EXT_RE = /\.(svg|avif)$/i
 

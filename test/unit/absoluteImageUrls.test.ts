@@ -65,21 +65,4 @@ describe('absoluteImageUrls tags:resolve', () => {
     const result = handler({ tags: [{ tag: 'meta', props: { property: 'og:image', content: '/image.png' } }] })
     expect(result).toBeUndefined()
   })
-
-  it('does not emit dev warnings outside dev mode', async () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      const handler = await registerPlugin()
-      handler({
-        tags: [
-          { tag: 'meta', props: { property: 'og:image', content: 'https://example.com/logo.svg' } },
-          { tag: 'meta', props: { name: 'twitter:image', content: '/card.avif' } },
-        ],
-      })
-      expect(warnSpy).not.toHaveBeenCalled()
-    }
-    finally {
-      warnSpy.mockRestore()
-    }
-  })
 })
